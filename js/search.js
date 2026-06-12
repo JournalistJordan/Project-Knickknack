@@ -47,6 +47,9 @@
     this.pos = pos;
     this.opts = opts;
     this.emit = opts.emit || function () { };
+    // Pluggable clock: the UI passes accumulated *engine* time so that
+    // slow-motion mode doesn't burn the time budget while throttled.
+    this.clock = opts.clock || GM.now;
     this.interval = opts.checkpointInterval || 2048;
     this.sampleK = opts.sampleK || 512;
     this.noiseAmp = opts.noiseAmp || 0;
@@ -267,11 +270,11 @@
       line.push({ from: m.from, to: m.to });
     }
     if (kind === 'cutoff' && cutMove) line.push({ from: cutMove.from, to: cutMove.to });
-    this.emit({ type: 'sample', kind: kind, rootIdx: this.rootIdx, line: line, ply: line.length });
+    this.emit({ type: 'sample', kind: kind, rootIdx: this.rootIdx, rootUci: this.rootUci, line: line, ply: line.length });
   };
 
   Search.prototype.checkTime = function () {
-    if (this.opts.timeMs && GM.now() - this.startTime > this.opts.timeMs) this.stop = true;
+    if (this.opts.timeMs && this.clock() - this.startTime > this.opts.timeMs) this.stop = true;
   };
 
   Search.prototype.emitStats = function () {
@@ -281,7 +284,7 @@
       depth: this.curDepth, seldepth: this.seldepth,
       ttProbes: this.ttProbes, ttHits: this.ttHits,
       cutoffs: this.cutoffs,
-      timeMs: GM.now() - this.startTime
+      timeMs: this.clock() - this.startTime
     });
   };
 
@@ -325,7 +328,7 @@
     opts = opts || {};
     var s = new Search(pos, opts);
     if (opts.ctrl) opts.ctrl.search = s;   // expose live handles (stop/abort/interval) to the UI
-    s.startTime = GM.now();
+    s.startTime = s.clock();
 
     var rootMoves = GM.MoveGen.generateLegal(pos);
     var legalAtRoot = GM.MoveGen.generateLegal(pos);
@@ -355,6 +358,7 @@
       for (i = 0; i < roots.length; i++) {
         var r = roots[i];
         s.rootIdx = i;
+        s.rootUci = r.uci;
         var nodesBefore = s.nodes + s.qnodes;
 
         var undo = pos.makeMove(r.move);
@@ -404,14 +408,14 @@
           san: lastCompleted ? lastCompleted.san : null,
           score: lastCompleted ? lastCompleted.score : 0,
           pv: lastCompleted ? lastCompleted.pv : [],
-          nodes: s.nodes + s.qnodes, timeMs: GM.now() - s.startTime,
+          nodes: s.nodes + s.qnodes, timeMs: s.clock() - s.startTime,
           roots: roots.map(function (r) { return { uci: r.uci, san: r.san, score: r.score, exact: r.exact, nodes: r.nodes }; })
         });
       }
 
       // Stop early on forced mate or if over half the time budget is gone.
       if (lastCompleted && Math.abs(lastCompleted.score) > MATE_BOUND && depth >= 3) break;
-      if (opts.timeMs && GM.now() - s.startTime > opts.timeMs * 0.5) break;
+      if (opts.timeMs && s.clock() - s.startTime > opts.timeMs * 0.5) break;
     }
 
     if (s.abort) return { aborted: true };
@@ -421,7 +425,7 @@
       score: 0, pv: [], depth: 0
     };
     result.nodes = s.nodes + s.qnodes;
-    result.timeMs = GM.now() - s.startTime;
+    result.timeMs = s.clock() - s.startTime;
     result.rootScores = roots.map(function (r) {
       return { uci: r.uci, san: r.san, score: r.score, exact: r.exact, nodes: r.nodes };
     }).sort(function (a, b) { return b.score - a.score; });

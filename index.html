@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glass Mind — a chess engine you can watch think</title>
+  <meta name="description" content="A from-scratch chess engine with a transparent brain: watch the search explore, prune and decide — live on the board.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="title">
+      <h1>Glass <span class="accent">Mind</span></h1>
+      <p class="tagline">a chess engine you can watch think · zero dependencies, built from scratch</p>
+    </div>
+    <nav class="modes">
+      <button id="mode-watch" title="Watch the engine play itself">Watch it think</button>
+      <button id="mode-white" title="Play against the engine as White">Play as White</button>
+      <button id="mode-black" title="Play against the engine as Black">Play as Black</button>
+      <button id="mode-2p" title="Two humans, engine off">Two players</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="left">
+      <div class="statusbar">
+        <span id="thinking-dot" class="dot"></span>
+        <span id="status">Loading…</span>
+        <button id="btn-movenow" class="small warn hidden" title="Stop thinking and play the best move found so far">Move now</button>
+      </div>
+
+      <div id="board-wrap" class="board-wrap"></div>
+
+      <div class="board-tools">
+        <button id="btn-new">New game</button>
+        <button id="btn-flip" title="Flip board">Flip</button>
+        <button id="btn-undo" title="Take back your last move">Undo</button>
+        <button id="btn-hint" title="The engine thinks for you — same visualization, green arrow">Hint</button>
+        <span class="nav">
+          <button id="nav-start" title="Jump to start (↑)">⏮</button>
+          <button id="nav-back" title="Previous move (←)">◀</button>
+          <button id="nav-fwd" title="Next move (→)">▶</button>
+          <button id="nav-live" title="Back to live (↓)">Live</button>
+        </span>
+      </div>
+
+      <div id="move-list" class="move-list"></div>
+
+      <div class="fen-row">
+        <input id="fen-input" type="text" spellcheck="false" placeholder="Paste a FEN to load any position…">
+        <button id="btn-fen-load" class="small">Load</button>
+        <button id="btn-fen-copy" class="small">Copy FEN</button>
+        <span id="fen-error" class="error"></span>
+      </div>
+    </section>
+
+    <section class="right">
+      <div class="stats">
+        <div class="stat"><label>eval</label><span id="st-eval">–</span></div>
+        <div class="stat"><label>depth</label><span id="st-depth">–</span></div>
+        <div class="stat"><label>nodes</label><span id="st-nodes">–</span></div>
+        <div class="stat"><label>nodes/s</label><span id="st-nps">–</span></div>
+        <div class="stat"><label>tt hits</label><span id="st-tt">–</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>The mind</h2>
+          <div class="slider-row">
+            <label for="speed">thinking speed</label>
+            <input id="speed" type="range" min="0" max="100" value="55">
+            <span id="speed-val" class="val"></span>
+          </div>
+          <div class="slider-row">
+            <label for="strength">strength</label>
+            <input id="strength" type="range" min="1" max="8" value="5">
+            <span id="strength-val" class="val"></span>
+          </div>
+        </div>
+        <p class="hint-text">Every candidate move, scored live as the search deepens. Bars re-sort as the engine
+          changes its mind; <span class="cut">✂</span> marks lines pruned by alpha-beta cutoffs. Click a row to ghost
+          its line on the board. Drag the speed slider down to watch individual thoughts.</p>
+        <div id="tree-rows" class="tree-rows"></div>
+        <div id="ticker" class="ticker"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Why this move?</h2>
+        <div id="explain" class="explain"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Evaluation over the game</h2>
+        <canvas id="sparkline" class="sparkline"></canvas>
+      </div>
+
+      <footer>
+        Engine, search visualization and UI hand-written in dependency-free JavaScript —
+        0x88 board · alpha-beta + quiescence · transposition tables · null-move pruning ·
+        <a href="test/test.html">verified by perft</a>
+      </footer>
+    </section>
+  </main>
+
+  <script src="js/globals.js"></script>
+  <script src="js/zobrist.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/movegen.js"></script>
+  <script src="js/notation.js"></script>
+  <script src="js/evaluate.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui-board.js"></script>
+  <script src="js/ui-overlay.js"></script>
+  <script src="js/ui-tree.js"></script>
+  <script src="js/ui-stats.js"></script>
+  <script src="js/ui-explain.js"></script>
+  <script src="js/ui-controls.js"></script>
+  <script src="js/app.js"></script>
+  <script>GM.App.init();</script>
+</body>
+</html>
