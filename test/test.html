@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Glass Mind — engine test suite</title>
+  <style>
+    body { background: #15171c; color: #d6dae3; font: 14px/1.6 ui-monospace, Menlo, Consolas, monospace; padding: 24px; }
+    h1 { font-size: 18px; }
+    .ok { color: #6dd86d; }
+    .fail { color: #ff6b6b; }
+    a { color: #4dd2ff; }
+  </style>
+</head>
+<body>
+  <h1>Glass Mind — engine test suite</h1>
+  <p>Same assertions as <code>node test/run-tests.js</code>, running on the real browser scripts. <a href="../index.html">← back to the board</a></p>
+  <div id="out">Running…</div>
+
+  <script src="../js/globals.js"></script>
+  <script src="../js/zobrist.js"></script>
+  <script src="../js/board.js"></script>
+  <script src="../js/movegen.js"></script>
+  <script src="../js/notation.js"></script>
+  <script src="../js/evaluate.js"></script>
+  <script src="../js/search.js"></script>
+  <script src="../js/game.js"></script>
+  <script>
+    // Browser shim for the suite API used by the .test.js files.
+    var FULL = /[?&]full/.test(location.search);
+    var __pass = 0, __fail = 0, __failures = [];
+    function assertEq(actual, expected, label) {
+      if (actual === expected) { __pass++; return; }
+      __fail++; __failures.push(label + ': expected ' + expected + ', got ' + actual);
+    }
+    function assert(cond, label) { assertEq(!!cond, true, label); }
+    var __tests = [];
+    function test(name, fn) { __tests.push({ name: name, fn: fn }); }
+    // Node-style require shim so the shared suite files load unchanged.
+    function require() { return {}; }
+    var module = { exports: {} };
+  </script>
+  <script src="perft.test.js"></script>
+  <script src="rules.test.js"></script>
+  <script>
+    var out = document.getElementById('out');
+    out.textContent = '';
+    var i = 0;
+    (function runNext() {
+      if (i >= __tests.length) {
+        var div = document.createElement('div');
+        div.innerHTML = '<br><b class="' + (__fail ? 'fail' : 'ok') + '">' + __pass + ' passed, ' + __fail + ' failed</b>' +
+          (FULL ? ' (full suite)' : ' — <a href="?full">run full perft suite</a>');
+        __failures.forEach(function (f) {
+          var d = document.createElement('div');
+          d.className = 'fail'; d.textContent = '✗ ' + f;
+          div.appendChild(d);
+        });
+        out.appendChild(div);
+        return;
+      }
+      var t = __tests[i++];
+      var before = __fail, t0 = Date.now();
+      try { t.fn(); } catch (e) { __fail++; __failures.push(t.name + ': threw ' + e); }
+      var d = document.createElement('div');
+      d.className = __fail > before ? 'fail' : 'ok';
+      d.textContent = (__fail > before ? 'FAIL ' : 'ok   ') + t.name + ' (' + (Date.now() - t0) + 'ms)';
+      out.appendChild(d);
+      setTimeout(runNext, 0); // keep the page responsive between tests
+    })();
+  </script>
+</body>
+</html>
